@@ -1,0 +1,84 @@
+name: moodspace
+services:
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: moodspace
+      POSTGRES_DB: moodspace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U moodspace -d moodspace"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.51
+    command: [mini, -dir=/data]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Run npm run setup}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Run npm run setup}
+      S3_BUCKET: moodspace-assets
+    volumes: [seaweed_data:/data]
+    healthcheck:
+      test:
+        [CMD-SHELL, "wget -q -O /dev/null http://localhost:9333/cluster/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build: { context: ./apps/api }
+    env_file: .env
+    environment: &api_env
+      DATABASE_URL: ecto://moodspace:${POSTGRES_PASSWORD}@db:5432/moodspace
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: moodspace-assets
+    command:
+      [
+        bin/moodspace,
+        eval,
+        "Moodspace.Release.migrate(); Moodspace.Release.storage()",
+      ]
+    depends_on:
+      db: { condition: service_healthy }
+      seaweedfs: { condition: service_healthy }
+    restart: "no"
+  api:
+    build: { context: ./apps/api }
+    env_file: .env
+    environment: *api_env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          'elixir -e ''case :gen_tcp.connect(~c"localhost", 4000, [], 1000) do {:ok, s} -> :gen_tcp.close(s); _ -> System.halt(1) end''',
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["127.0.0.1:${APP_PORT:-8088}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+  test:
+    profiles: [test]
+    build: { context: ./apps/api, target: test }
+    env_file: .env
+    environment:
+      DATABASE_URL: ecto://moodspace:${POSTGRES_PASSWORD}@db:5432/moodspace_test
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: moodspace-test
+      MIX_ENV: test
+    depends_on:
+      db: { condition: service_healthy }
+      seaweedfs: { condition: service_healthy }
+volumes:
+  pg_data:
+  seaweed_data:

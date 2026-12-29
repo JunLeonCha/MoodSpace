@@ -1,0 +1,61 @@
+<div class="studio-shell">
+  <aside class="sidebar">
+    <a routerLink="/app/projects" class="brand"
+      ><span class="brand-mark">m</span>MoodSpace<span class="brand-dot"
+        >®</span
+      ></a
+    >
+    <div class="workspace-label">
+      <span class="workspace-avatar">S</span>
+      <div>Mon espace créatif<small>Espace personnel</small></div>
+      <span class="tiny-dot"></span>
+    </div>
+    <span class="nav-caption">VOTRE STUDIO</span>
+    <nav aria-label="Navigation principale">
+      <a routerLink="/app/projects" routerLinkActive="active"
+        ><ms-icon name="grid" />Mes projets</a
+      >
+      @if (!api.isLocal) {
+      <a routerLink="/app/shared" routerLinkActive="active"
+        ><ms-icon name="users" />Partagés avec moi</a
+      >
+      }
+    </nav>
+    <div class="sidebar-note">
+      <span>UN ESPACE POUR EXPLORER</span>
+      <div class="note-shape">✳</div>
+      <h3>Une idée en amène<br />une autre.</h3>
+      <p>Rassemblez-les au même endroit.</p>
+    </div>
+    <div class="sidebar-bottom">
+      <a routerLink="/app/settings" routerLinkActive="active"
+        ><ms-icon name="settings" />Paramètres</a
+      >
+      @if (!api.isLocal) {
+      <button (click)="logout()">
+        <ms-icon name="logout" />Se déconnecter
+      </button>
+      }
+      <div class="user-line">
+        <span class="user-avatar"
+          >{{ api.user()?.email?.charAt(0)?.toUpperCase() }}</span
+        >
+        <div>
+          {{ api.isLocal ? "Studio de démo" : "Mon compte" }}<small
+            >{{ api.user()?.email }}</small
+          >
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="studio-body">
+    <header class="studio-top">
+      <span><ms-icon name="sun" /> De l’espace pour vos idées.</span
+      ><span class="top-private"
+        ><ms-icon name="lock" /> {{ api.isLocal ? "Stockage sur cet appareil" :
+        "Studio privé" }}</span
+      >
+    </header>
+    <router-outlet />
+  </div>
+</div>

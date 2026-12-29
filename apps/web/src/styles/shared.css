@@ -1,0 +1,356 @@
+.brand {
+  font-size: 22px;
+  letter-spacing: -0.9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  background: var(--green);
+  border-radius: 10px;
+  color: #fff9eb;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 1;
+  padding-bottom: 5px;
+  letter-spacing: -5px;
+  padding-right: 5px;
+}
+.brand-dot {
+  font-weight: 400;
+  font-size: 10px;
+  align-self: flex-start;
+  margin: 6px 0 0 -5px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 11px 17px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) {
+  background: #edf0e7;
+  transform: translateY(-1px);
+}
+.button.primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fffef4;
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+.button.small {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.button ms-icon {
+  width: 16px;
+  height: 16px;
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 500;
+}
+.text-button ms-icon {
+  width: 16px;
+  height: 16px;
+}
+.text-button:hover {
+  text-decoration: underline;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  padding: 6px;
+}
+.icon-button:hover:not(:disabled) {
+  background: #e8ede3;
+}
+.icon-button ms-icon {
+  width: 17px;
+  height: 17px;
+}
+.icon-button.tiny {
+  min-width: 23px;
+  height: 26px;
+  padding: 4px;
+}
+.icon-button.tiny ms-icon {
+  width: 12px;
+  height: 12px;
+}
+.tiny-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6e8d62;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.tiny-dot.off {
+  background: #bb9c67;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  font-weight: 500;
+}
+.danger {
+  color: #a44a37 !important;
+}
+.alert {
+  padding: 13px 17px;
+  background: #eef1e5;
+  border: 1px solid #dce2cc;
+  border-radius: 6px;
+  color: #50613d;
+  font-size: 12px;
+  margin: 15px 0;
+}
+.alert.error {
+  color: #9a3f2b;
+  background: #fff0e8;
+  border-color: #efd7c8;
+}
+.back-link {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #cad4c5;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.user-avatar {
+  background: #d6b9a0;
+  color: #634c3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  font-size: 11px;
+  flex-shrink: 0;
+  border: 2px solid #fafbf5;
+}
+.gallery {
+  padding: 38px 45px 0;
+  max-width: 1600px;
+  margin: auto;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #172b1f66;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: #fbfcf5;
+  width: 460px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+  padding: 36px;
+  border: 1px solid #e5e9dc;
+  border-radius: 12px;
+  box-shadow: 0 20px 90px #1429193d;
+}
+.modal-close {
+  position: absolute;
+  right: 15px;
+  top: 14px;
+  color: #53634b;
+}
+.modal-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e7eddc;
+  border-radius: 50%;
+  color: #53634b;
+  margin-bottom: 24px;
+}
+.modal h2 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+.modal > p {
+  font-size: 11px;
+  margin-bottom: 25px;
+}
+.modal form {
+  margin-top: 25px;
+}
+.modal-actions {
+  margin-top: 27px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.modal-actions .button {
+  font-size: 11px;
+}
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  background: #fafbf5;
+  border: 1px solid #dfe5d5;
+  border-radius: 7px;
+  box-shadow: 0 2px 10px #40513008;
+  padding: 3px;
+  pointer-events: auto;
+}
+.zoom-controls .icon-button {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+}
+.zoom-controls .icon-button ms-icon {
+  width: 14px;
+  height: 14px;
+}
+.zoom-controls > span {
+  font-size: 9px;
+  min-width: 40px;
+  text-align: center;
+  color: #53634b;
+}
+.zoom-controls > i {
+  height: 14px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 4px;
+}
+.simple-header {
+  height: 85px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.settings-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 28px;
+  background: #fbfcf5;
+  margin-top: 30px;
+}
+.settings-card h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+.settings-card > p {
+  font-size: 11px;
+}
+.settings-card form > .button {
+  margin-top: 25px;
+}
+@media (min-width: 1600px) {
+  .gallery {
+    padding-left: 70px;
+    padding-right: 70px;
+  }
+}
+@media (max-width: 1200px) {
+  .gallery {
+    padding: 30px 30px 0;
+  }
+}
+@media (max-width: 760px) {
+  .gallery {
+    padding: 26px 22px 0;
+  }
+  .simple-header {
+    height: 70px;
+    padding: 0 22px;
+  }
+  .simple-header > .brand {
+    font-size: 18px;
+  }
+  .simple-header > .button {
+    font-size: 10px;
+    padding: 8px;
+  }
+  .settings-card {
+    padding: 22px;
+  }
+  .settings-card h2 {
+    font-size: 24px;
+  }
+  .modal {
+    padding: 30px 24px;
+  }
+  .modal h2 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 390px) {
+  .gallery {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .modal-actions {
+    gap: 6px;
+  }
+  .modal-actions .button {
+    font-size: 9px;
+    padding: 9px;
+  }
+}

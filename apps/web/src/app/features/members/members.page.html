@@ -1,0 +1,107 @@
+<div class="members-page">
+  <header class="simple-header">
+    <a class="brand" routerLink="/app/projects"
+      ><span class="brand-mark">m</span>MoodSpace</a
+    ><a class="button small" [routerLink]="['/app/boards', id]"
+      ><ms-icon name="back" />Retour au board</a
+    >
+  </header>
+  <main class="members-main">
+    <span class="eyebrow">L’INSPIRATION EST COLLECTIVE</span>
+    <h1>Une place pour chacun.</h1>
+    <p>Invitez des regards, partagez des idées. Vous choisissez les accès.</p>
+    @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+    } @if (message()) {
+    <div class="alert" role="status">{{ message() }}</div>
+    }
+    <section class="settings-card">
+      <h2>Inviter dans ce board</h2>
+      <p>La personne doit déjà posséder un compte MoodSpace.</p>
+      <form class="invite-form" (ngSubmit)="invite()">
+        <div>
+          <label for="invite-email">Adresse email</label
+          ><input
+            id="invite-email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            placeholder="collaborateur@studio.fr"
+          />
+        </div>
+        <div>
+          <label for="invite-role">Rôle</label
+          ><select id="invite-role" name="role" [(ngModel)]="role">
+            <option value="viewer">Observateur</option>
+            <option value="editor">Éditeur</option>
+          </select>
+        </div>
+        <button class="button primary" [disabled]="busy()">
+          <ms-icon name="plus" />Inviter
+        </button>
+      </form>
+    </section>
+    <section class="member-list">
+      <div class="member-list-title">
+        <h2>Les regards du studio</h2>
+        <span>{{ members().length + 1 }} / 10 membres</span>
+      </div>
+      <div class="member-row">
+        <span class="user-avatar"
+          >{{ api.user()?.email?.charAt(0)?.toUpperCase() }}</span
+        >
+        <div class="member-name">
+          {{ api.user()?.email }}<small>Vous, propriétaire du projet</small>
+        </div>
+        <span class="role-badge">Propriétaire</span>
+      </div>
+      @for (m of members(); track m.userId) {
+      <div class="member-row">
+        <span class="user-avatar guest"
+          >{{ m.email.charAt(0).toUpperCase() }}</span
+        >
+        <div class="member-name">
+          {{ m.email }}<small
+            >{{ m.role === "editor" ? "Peut composer avec un bail exclusif" :
+            "Peut consulter le board" }}</small
+          >
+        </div>
+        <select
+          [attr.aria-label]="'Rôle de ' + m.email"
+          [ngModel]="m.role"
+          (ngModelChange)="update(m, $event, m.canExport)"
+        >
+          <option value="viewer">Observateur</option>
+          <option value="editor">Éditeur</option></select
+        ><label class="checkbox-label"
+          ><input
+            type="checkbox"
+            [checked]="m.canExport"
+            (change)="update(m, m.role, $any($event.target).checked)"
+          />
+          Export PNG</label
+        ><button
+          class="icon-button danger"
+          [attr.aria-label]="'Retirer ' + m.email"
+          (click)="remove(m)"
+        >
+          <ms-icon name="trash" />
+        </button>
+      </div>
+      } @empty {
+      <p class="member-empty">
+        Un nouvel œil change parfois tout. Invitez votre premier collaborateur.
+      </p>
+      }
+    </section>
+    <div class="members-note">
+      <ms-icon name="lock" />
+      <p>
+        Un seul éditeur à la fois. Les autres participants consultent le board
+        et voient les nouvelles révisions après sauvegarde. Le retrait d’un
+        membre coupe ses prochains accès.
+      </p>
+    </div>
+  </main>
+</div>

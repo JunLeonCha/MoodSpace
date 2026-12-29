@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.angular/
+.env
+.env.demo
+apps/api/_build/
+apps/api/deps/
+playwright-report/
+test-results/
+artifacts/
+*.log
+.DS_Store

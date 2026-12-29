@@ -1,0 +1,97 @@
+<main class="auth-layout">
+  <section class="auth-story">
+    <a class="brand" routerLink="/login"
+      ><span class="brand-mark">m</span>MoodSpace<span class="brand-dot"
+        >®</span
+      ></a
+    >
+    <div class="auth-intro">
+      <span class="eyebrow">UN PEU D’ORDRE. BEAUCOUP D’IDÉES.</span>
+      <h1>Les belles idées<br />prennent <em>forme ici.</em></h1>
+      <p>
+        Un espace pour rassembler ce qui vous inspire.<br />Et composer ce qui
+        vous ressemble.
+      </p>
+      <div class="auth-art">
+        <div class="art-card art-one">
+          <span>STUDIO NOTES — 01</span><strong>Slow<br />& natural.</strong>
+          <div class="art-orb"></div>
+          <small>Une direction. Mille possibilités.</small>
+        </div>
+        <div class="art-card art-two">
+          <div class="art-arch"></div>
+          <span>TERRE · LUMIÈRE · MATIÈRE</span>
+        </div>
+        <div class="art-palette"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="auth-foot">
+      Votre prochain univers commence par une idée.<span
+        >Conçu pour les esprits créatifs ↗</span
+      >
+    </div>
+  </section>
+  <section class="auth-form-wrap">
+    <div class="auth-form">
+      <span class="small-logo"
+        ><ms-icon name="spark" /> VOTRE STUDIO CRÉATIF</span
+      >
+      <h2>
+        {{ register ? "Faites place à vos idées." : "Ravi de vous retrouver." }}
+      </h2>
+      <p>
+        {{ register ? "Créez votre espace et commencez à composer." : "Votre
+        prochaine inspiration vous attend." }}
+      </p>
+      <form (ngSubmit)="submit()">
+        <label for="email">Adresse email</label
+        ><input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          autocomplete="email"
+          placeholder="vous@studio.fr"
+          maxlength="254"
+        />
+        <label for="password">Mot de passe</label
+        ><input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          minlength="12"
+          maxlength="256"
+          [attr.autocomplete]="register ? 'new-password' : 'current-password'"
+          placeholder="Votre mot de passe"
+        />
+        @if (register) {
+        <small>12 caractères minimum, avec lettres et chiffres.</small>
+        } @if (error()) {
+        <p class="alert error" role="alert">{{ error() }}</p>
+        }
+        <button class="button primary auth-submit" [disabled]="busy()">
+          {{ busy() ? "Un instant…" : register ? "Créer mon espace" : "Entrer
+          dans mon studio" }}<ms-icon name="arrow" />
+        </button>
+      </form>
+      <p class="auth-switch">
+        {{ register ? "Déjà un compte ?" : "Pas encore de compte ?" }}
+        <a [routerLink]="register ? '/login' : '/register'"
+          >{{ register ? "Se connecter" : "Créer mon espace" }}</a
+        >
+      </p>
+      <div class="auth-promise">
+        <ms-icon name="lock" /><span
+          >Vos idées sont privées.<br />Vous choisissez ce que vous
+          partagez.</span
+        >
+      </div>
+    </div>
+    <span class="auth-copyright"
+      >MOODSPACE © 2026 · L’INSPIRATION, SIMPLEMENT.</span
+    >
+  </section>
+</main>

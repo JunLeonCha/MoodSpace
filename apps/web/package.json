@@ -1,0 +1,29 @@
+{
+  "name": "@moodspace/web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "ng serve --host 0.0.0.0 --proxy-config proxy.conf.json",
+    "build": "ng build",
+    "demo:local": "ng serve --configuration demo --host 127.0.0.1 --port 4200",
+    "build:demo": "ng build --configuration demo"
+  },
+  "dependencies": {
+    "@angular/common": "21.2.25",
+    "@angular/compiler": "21.2.25",
+    "@angular/core": "21.2.25",
+    "@angular/forms": "21.2.25",
+    "@angular/platform-browser": "21.2.25",
+    "@angular/router": "21.2.25",
+    "fabric": "7.4.0",
+    "phoenix": "1.8.1",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "21.2.25",
+    "@angular/cli": "21.2.25",
+    "@angular/compiler-cli": "21.2.25",
+    "@types/phoenix": "1.6.7"
+  }
+}

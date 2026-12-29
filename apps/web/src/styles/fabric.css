@@ -1,0 +1,5 @@
+/* Fabric creates this wrapper outside Angular's template and style scope. */
+.canvas-workspace > .canvas-container {
+  position: absolute !important;
+  inset: 0;
+}

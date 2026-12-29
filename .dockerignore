@@ -1,0 +1,9 @@
+node_modules
+apps/api/deps
+apps/api/_build
+apps/api/.git
+apps/web/dist
+.env
+test-results
+playwright-report
+artifacts

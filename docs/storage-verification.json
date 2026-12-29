@@ -1,0 +1,5 @@
+{
+  "verified": true,
+  "date": "2026-10-29",
+  "scenario": "Média privé identique (SHA-256) après redémarrage SeaweedFS avec volume persistant."
+}

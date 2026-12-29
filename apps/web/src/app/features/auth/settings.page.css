@@ -1,0 +1,6 @@
+.settings-page > h1 {
+  margin-top: 20px;
+}
+.settings-page > .settings-card {
+  max-width: 580px;
+}

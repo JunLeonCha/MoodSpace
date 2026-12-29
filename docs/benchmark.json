@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-29",
+  "scope": "Local Docker Desktop, HTTP same-origin, 200 rectangles, sans médias",
+  "samples": {
+    "save": 10,
+    "read": 20
+  },
+  "saveP95ms": 80,
+  "readP95ms": 12,
+  "note": "Mesure indicative sur cette machine, pas une garantie de production."
+}

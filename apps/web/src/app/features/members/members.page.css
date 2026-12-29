@@ -1,0 +1,171 @@
+.members-main {
+  max-width: 900px;
+  padding: 60px 30px;
+  margin: auto;
+}
+.user-avatar.guest {
+  background: #d9dfc6;
+  color: #53634b;
+}
+.members-main > .eyebrow {
+  font-size: 8px;
+  color: #53634b;
+}
+.members-main > h1 {
+  margin-top: 20px;
+  font-size: 45px;
+}
+.members-main > p {
+  font-size: 12px;
+  margin-bottom: 35px;
+}
+.invite-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 20px;
+}
+.invite-form > div:first-child {
+  flex: 1;
+}
+.invite-form label {
+  font-size: 9px;
+  margin-bottom: 8px;
+}
+.invite-form input {
+  width: 100%;
+  font-size: 11px;
+}
+.invite-form select {
+  font-size: 11px;
+}
+.invite-form .button {
+  height: 40px;
+  min-height: 40px;
+}
+.member-list {
+  margin-top: 40px;
+}
+.member-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+}
+.member-list-title > h2 {
+  font-size: 24px;
+  margin: 0;
+}
+.member-list-title > span {
+  font-size: 10px;
+  color: #53634b;
+}
+.member-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 21px 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+.member-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.member-name small {
+  display: block;
+  font-size: 9px;
+  color: #53634b;
+  margin-top: 7px;
+}
+.member-row select {
+  font-size: 10px;
+  padding: 7px;
+}
+.role-badge {
+  font-size: 9px;
+  border: 1px solid #dce4ce;
+  border-radius: 5px;
+  background: #edf2e3;
+  padding: 7px 10px;
+  color: #53634b;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.member-empty {
+  font-size: 11px;
+  padding: 30px 0;
+  color: #53634b;
+}
+.members-note {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  margin-top: 30px;
+  padding: 0 5px;
+}
+.members-note ms-icon {
+  width: 15px;
+  height: 15px;
+  color: #53634b;
+  margin-top: 4px;
+}
+.members-note p {
+  font-size: 10px;
+  line-height: 1.9;
+  color: #53634b;
+}
+@media (max-width: 760px) {
+  .members-main {
+    padding: 35px 22px;
+  }
+  .members-main > h1 {
+    font-size: 34px;
+  }
+  .invite-form {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .invite-form > div:first-child {
+    flex-basis: 100%;
+  }
+  .invite-form > div:nth-child(2) {
+    flex: 1;
+  }
+  .invite-form select {
+    width: 100%;
+  }
+  .member-list-title > h2 {
+    font-size: 21px;
+  }
+  .member-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .member-name {
+    min-width: 75%;
+  }
+  .member-row select {
+    margin-left: 40px;
+  }
+  .member-list-title > span {
+    font-size: 8px;
+  }
+  .member-row > .role-badge {
+    margin-left: 40px;
+  }
+  .checkbox-label {
+    font-size: 8px;
+  }
+  .members-note p {
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,696 @@
+<div class="editor-shell">
+  <header class="editor-header">
+    <a class="brand compact-brand" routerLink="/app/projects"
+      ><span class="brand-mark">m</span><span>MoodSpace</span></a
+    ><span class="header-divider"></span>
+    <div class="board-breadcrumb">
+      @if(board(); as b){<a [routerLink]="['/app/projects',b.projectId]"
+        >{{b.projectName}}</a
+      ><ms-icon name="arrow" /><strong>{{b.title}}</strong>}@else{<span
+        >Ouverture du studio…</span
+      >}
+    </div>
+    <div class="editor-header-actions">
+      <span class="save-state" [class]="'save-state '+state()" role="status"
+        ><span class="tiny-dot"></span>{{saveLabels[state()]}}</span
+      >
+      <div class="presence" [title]="participants()+' session(s) connectée(s)'">
+        <span class="user-avatar"
+          >{{api.user()?.email?.charAt(0)?.toUpperCase()}}</span
+        >@if(participants()>1){<span class="presence-count"
+          >+{{participants()-1}}</span
+        >}
+      </div>
+      @if(board()?.role==='owner'){@if(!api.isLocal){<a
+        class="button small"
+        [routerLink]="['/app/boards',id,'members']"
+        ><ms-icon name="users" />Inviter</a
+      >}<button class="button small" (click)="shareOpen.set(true)">
+        <ms-icon name="share" />Partager</button
+      >}@if(board()?.canExport){<button
+        class="button primary small"
+        (click)="exportPng()"
+        [disabled]="exporting()||loading()||!compositionReady()"
+      >
+        <ms-icon name="download" />{{exporting()?'Export…':'Exporter PNG'}}</button
+      >}
+    </div>
+  </header>
+  @if(error()){
+  <div class="editor-alert error" role="alert">
+    {{error()}}<button (click)="error.set('')" aria-label="Fermer l’erreur">
+      ×
+    </button>
+  </div>
+  } @if(notice()){
+  <div class="editor-alert" role="status">
+    {{notice()}}<button (click)="notice.set('')" aria-label="Fermer le message">
+      ×
+    </button>
+  </div>
+  } @if(state()==='conflict'){
+  <div class="editor-alert conflict" role="alert">
+    La version serveur a changé. La sauvegarde est suspendue.<button
+      (click)="downloadJson()"
+    >
+      Copier mon contenu en JSON</button
+    ><button (click)="reload()">Recharger la version serveur</button>
+  </div>
+  } @if(state()==='offline'){
+  <div class="editor-alert error" role="alert">
+    Vos modifications restent en mémoire. Gardez cet onglet ouvert.<button
+      (click)="retry()"
+    >
+      Réessayer</button
+    ><button (click)="downloadJson()">Copier en JSON</button>
+  </div>
+  }
+  <div class="editor-workspace">
+    <nav class="tool-rail" aria-label="Outils de composition">
+      <div class="rail-section">
+        <button
+          class="tool-button"
+          [class.active]="!hand()"
+          aria-label="Sélection"
+          title="Sélection"
+          (click)="setHand(false)"
+        >
+          <ms-icon name="cursor" /></button
+        ><button
+          class="tool-button"
+          [class.active]="hand()"
+          aria-label="Déplacer la vue"
+          title="Déplacer la vue (Espace)"
+          (click)="setHand(true)"
+        >
+          <ms-icon name="hand" />
+        </button>
+      </div>
+      <div class="rail-section">
+        <label
+          class="tool-button"
+          [class.disabled]="!editable()"
+          title="Importer une image"
+          ><ms-icon name="image" /><input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            [disabled]="!editable()"
+            aria-label="Importer une image"
+            (change)="upload($event)" /></label
+        ><button
+          class="tool-button"
+          aria-label="Ajouter un texte"
+          title="Texte"
+          [disabled]="!editable()"
+          (click)="add('text')"
+        >
+          <ms-icon name="text" /></button
+        ><button
+          class="tool-button"
+          aria-label="Ajouter un rectangle"
+          title="Rectangle"
+          [disabled]="!editable()"
+          (click)="add('rect')"
+        >
+          <ms-icon name="square" /></button
+        ><button
+          class="tool-button"
+          aria-label="Ajouter une ellipse"
+          title="Ellipse"
+          [disabled]="!editable()"
+          (click)="add('ellipse')"
+        >
+          <ms-icon name="circle" /></button
+        ><button
+          class="tool-button"
+          aria-label="Couleurs"
+          title="Palette"
+          (click)="panel.set('library')"
+        >
+          <ms-icon name="palette" />
+        </button>
+      </div>
+      <div class="rail-bottom">
+        <button
+          class="tool-button"
+          aria-label="Raccourcis clavier"
+          (click)="shortcuts.set(true)"
+        >
+          <span>?</span>
+        </button>
+      </div>
+    </nav>
+    <aside class="editor-library">
+      <div class="panel-tabs">
+        <button
+          [class.active]="panel()==='layers'"
+          (click)="panel.set('layers')"
+        >
+          Calques <span>{{objects().length}}</span></button
+        ><button
+          [class.active]="panel()==='library'"
+          (click)="panel.set('library')"
+        >
+          Bibliothèque
+        </button>
+      </div>
+      @if(panel()==='layers'){
+      <div class="layer-hint">
+        <ms-icon name="layers" />Votre composition, en détail.
+      </div>
+      <div class="layers-list">
+        @for(o of objects().slice().reverse();track o.id){
+        <div class="layer" [class.selected]="selectedIds().includes(o.id)">
+          <button
+            class="layer-select"
+            (click)="select(o.id)"
+            [attr.aria-label]="'Sélectionner '+objectName(o)"
+          >
+            <span
+              class="layer-icon"
+              [style.background]="o.type!=='text'&&o.type!=='image'?o.color:''"
+              ><ms-icon
+                [name]="o.type==='rect'?'square':o.type==='ellipse'?'circle':o.type==='swatch'?'palette':o.type" /></span
+            ><span
+              >{{o.type==='text'?o.text:o.type==='image'?'Image':o.type==='rect'?'Rectangle':o.type==='ellipse'?'Ellipse':'Couleur'}}</span
+            ></button
+          ><button
+            class="icon-button tiny"
+            [disabled]="!editable()"
+            [attr.aria-label]="o.locked?'Déverrouiller':'Verrouiller'"
+            (click)="select(o.id);patch('locked',!o.locked)"
+          >
+            <ms-icon [name]="o.locked?'lock':'unlock'" />
+          </button>
+        </div>
+        }@empty{
+        <div class="layers-empty">
+          <ms-icon name="layers" />
+          <p>Chaque idée trouvera<br />sa place ici.</p>
+        </div>
+        }
+      </div>
+      <div class="layer-footer">
+        <ms-icon name="lock" /><span
+          >{{editable()?'Vous avez la main.':'Consultation du board.'}}</span
+        >
+      </div>
+      } @else{
+      <div class="library-content">
+        <span class="panel-caption">UNE TOUCHE DE COULEUR</span>
+        <p>Les nuances d’un nouvel univers.</p>
+        <div class="color-palette">
+          @for(color of palette;track color){<button
+            [style.background]="color"
+            [attr.aria-label]="'Ajouter la couleur '+color"
+            [title]="color"
+            [disabled]="!editable()"
+            (click)="addColor(color)"
+          ></button
+          >}
+        </div>
+        <span class="panel-caption">DES MOTS QUI INSPIRENT</span
+        ><button
+          class="text-preset"
+          [disabled]="!editable()"
+          (click)="add('text')"
+        >
+          Une nouvelle idée.<small>Ajouter un bloc de texte ↗</small></button
+        ><span class="panel-caption">VOS IMAGES</span
+        ><label class="upload-zone"
+          ><ms-icon name="image" /><strong
+            >{{uploading()?'Import en cours…':'Déposez une
+            inspiration'}}</strong
+          ><span>ou cliquez pour parcourir</span
+          ><small>PNG, JPEG, WebP · 10 Mio max.</small
+          ><input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            [disabled]="!editable()"
+            aria-label="Parcourir les images"
+            (change)="upload($event)"
+        /></label>
+        <div class="asset-library">
+          @for(asset of libraryAssets();track asset.id){
+          <div class="asset-tile">
+            <button
+              [disabled]="!editable()"
+              (click)="addAsset(asset)"
+              [attr.aria-label]="'Réutiliser l’image '+asset.id"
+            >
+              <img
+                [src]="asset.contentUrl"
+                alt="Image de la bibliothèque du projet"
+                loading="lazy"
+              />
+            </button>
+            @if(board()?.role==='owner'){<button
+              class="asset-delete"
+              (click)="deleteAsset(asset)"
+              aria-label="Supprimer cette image de la bibliothèque"
+            >
+              <ms-icon name="trash" /></button
+            >}
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </aside>
+    <section
+      class="canvas-workspace"
+      #surface
+      (dragover)="$event.preventDefault()"
+      (drop)="drop($event)"
+      aria-label="Surface de création"
+    >
+      <div class="canvas-label">
+        <span>{{board()?.title||'MOODBOARD'}}</span><span>1600 × 1000</span>
+      </div>
+      <canvas
+        #canvas
+        aria-label="Composition visuelle. Les objets sont aussi accessibles par les calques et l’inspecteur."
+      ></canvas
+      >@if(loading()){
+      <div class="canvas-loading">
+        <span class="spinner"></span>Votre espace prend forme…
+      </div>
+      }@if(!loading()&&!objects().length){
+      <div class="canvas-welcome">
+        <span class="welcome-symbol">✳</span
+        ><span class="eyebrow">TOUT EST ENCORE POSSIBLE</span>
+        <h2>Une page blanche.<br /><em>Et toutes vos idées.</em></h2>
+        <p>Ajoutez une image, quelques mots,<br />ou une première couleur.</p>
+        @if(editable()){<button class="button primary" (click)="add('text')">
+          <ms-icon name="plus" />Ma première idée</button
+        >}
+      </div>
+      } @if(guideStatus()){
+      <output
+        class="guide-feedback"
+        aria-label="Repères de déplacement"
+        aria-live="off"
+      >
+        {{guideStatus()}}<small>Alt pour déplacer librement</small>
+      </output>
+      }
+      <div class="canvas-floating">
+        <div class="undo-controls">
+          <button
+            class="icon-button"
+            aria-label="Annuler"
+            [disabled]="!editable()||!history.canUndo"
+            (click)="undo()"
+          >
+            <ms-icon name="undo" /></button
+          ><button
+            class="icon-button"
+            aria-label="Rétablir"
+            [disabled]="!editable()||!history.canRedo"
+            (click)="redo()"
+          >
+            <ms-icon name="redo" />
+          </button>
+        </div>
+        <div class="zoom-controls">
+          <button
+            class="icon-button"
+            aria-label="Réduire le zoom"
+            (click)="changeZoom(-.1)"
+          >
+            <ms-icon name="minus" /></button
+          ><span>{{(zoom()*100).toFixed(0)}}%</span
+          ><button
+            class="icon-button"
+            aria-label="Augmenter le zoom"
+            (click)="changeZoom(.1)"
+          >
+            <ms-icon name="plus" /></button
+          ><i></i
+          ><button
+            class="icon-button"
+            aria-label="Ajuster à la présentation"
+            title="Ajuster à la présentation"
+            (click)="fit()"
+          >
+            <ms-icon name="fit" />
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector">
+      <div class="inspector-heading">
+        <strong
+          >{{selectedIds().length>1?'Sélection
+          multiple':selected()?'Propriétés':'Présentation'}}</strong
+        ><ms-icon name="settings" />
+      </div>
+      @if(selected();as o){
+      <div class="inspector-content">
+        <div class="object-caption">
+          <span class="tiny-dot"></span
+          >{{o.type==='text'?'Texte':o.type==='image'?'Image':o.type==='rect'?'Rectangle':o.type==='ellipse'?'Ellipse':'Couleur'}}<small
+            >{{o.locked?'Verrouillé':'Sélectionné'}}</small
+          >
+        </div>
+        <fieldset [disabled]="!editable()">
+          <legend>POSITION & DIMENSIONS</legend>
+          <div class="field-grid">
+            <label
+              >X<input
+                type="number"
+                aria-label="Position X"
+                [value]="o.x.toFixed(0)"
+                min="-100000"
+                max="100000"
+                (change)="patch('x',number($event))" /></label
+            ><label
+              >Y<input
+                type="number"
+                aria-label="Position Y"
+                [value]="o.y.toFixed(0)"
+                min="-100000"
+                max="100000"
+                (change)="patch('y',number($event))" /></label
+            ><label
+              >L<input
+                type="number"
+                aria-label="Largeur"
+                [value]="o.width.toFixed(0)"
+                min="8"
+                max="10000"
+                (change)="patch('width',number($event))" /></label
+            ><label
+              >H<input
+                type="number"
+                aria-label="Hauteur"
+                [value]="o.height.toFixed(0)"
+                min="8"
+                max="10000"
+                (change)="patch('height',number($event))"
+            /></label>
+          </div>
+          <label class="inspector-label"
+            >Rotation
+            <input
+              type="number"
+              aria-label="Rotation"
+              [value]="o.rotation.toFixed(0)"
+              min="-360"
+              max="360"
+              (change)="patch('rotation',number($event))" /></label
+          >@if(o.type==='image'){<button
+            class="text-button"
+            type="button"
+            (click)="keepRatio()"
+          >
+            Conserver les proportions</button
+          >}
+        </fieldset>
+        @if(o.type!=='image'){
+        <fieldset [disabled]="!editable()">
+          <legend>{{o.type==='text'?'TYPOGRAPHIE':'APPARENCE'}}</legend>
+          @if(o.type==='text'){<label class="inspector-label"
+            >Contenu<textarea
+              aria-label="Contenu du texte"
+              [value]="o.text"
+              maxlength="5000"
+              (change)="patch('text',value($event))"
+            ></textarea></label
+          ><select
+            aria-label="Police"
+            [value]="o.fontFamily"
+            (change)="patch('fontFamily',value($event))"
+          >
+            @for(font of fonts;track font){
+            <option [value]="font">{{font}}</option>
+            }
+          </select>
+          <div class="field-grid">
+            <label
+              >Taille<input
+                type="number"
+                aria-label="Taille de police"
+                [value]="o.fontSize"
+                min="8"
+                max="500"
+                (change)="patch('fontSize',number($event))" /></label
+            ><label
+              >Graisse<select
+                aria-label="Graisse"
+                [value]="o.fontWeight||400"
+                (change)="patch('fontWeight',number($event))"
+              >
+                <option value="400">Normal</option>
+                <option value="700">Gras</option>
+              </select></label
+            >
+          </div>
+          }<label class="color-field"
+            ><input
+              type="color"
+              aria-label="Couleur de l’objet"
+              [value]="o.color"
+              (change)="patch('color',value($event))"
+            /><span>{{o.color}}</span></label
+          >
+          <div class="mini-palette">
+            @for(color of palette;track color){<button
+              [style.background]="color"
+              [attr.aria-label]="'Appliquer '+color"
+              (click)="patch('color',color)"
+            ></button
+            >}
+          </div>
+        </fieldset>
+        }
+        <fieldset [disabled]="!editable()">
+          <legend>OPACITÉ <span>{{(o.opacity*100).toFixed(0)}}%</span></legend>
+          <input
+            class="range"
+            type="range"
+            aria-label="Opacité"
+            min="0"
+            max="1"
+            step="0.01"
+            [value]="o.opacity"
+            (change)="patch('opacity',number($event))"
+          />
+        </fieldset>
+        <fieldset [disabled]="!editable()">
+          <legend>ORGANISER</legend>
+          <div class="arrange-buttons">
+            <button class="button small" (click)="order('up')">
+              <ms-icon name="up" />Avancer</button
+            ><button class="button small" (click)="order('down')">
+              <ms-icon name="down" />Reculer</button
+            ><button class="button small" (click)="order('front')">
+              Premier plan</button
+            ><button class="button small" (click)="order('back')">
+              Arrière-plan
+            </button>
+          </div>
+          <div class="object-actions">
+            <button
+              class="icon-button"
+              title="Dupliquer"
+              aria-label="Dupliquer la sélection"
+              (click)="duplicate()"
+            >
+              <ms-icon name="copy" /></button
+            ><button
+              class="icon-button"
+              title="Verrouiller"
+              aria-label="Verrouiller la sélection"
+              (click)="patch('locked',!o.locked)"
+            >
+              <ms-icon [name]="o.locked?'lock':'unlock'" /></button
+            ><button
+              class="icon-button danger"
+              title="Supprimer"
+              aria-label="Supprimer la sélection"
+              (click)="deleteSelected()"
+            >
+              <ms-icon name="trash" />
+            </button>
+          </div>
+        </fieldset>
+      </div>
+      } @else{
+      <div class="inspector-content">
+        <span class="panel-caption">ZONE DE PRÉSENTATION</span>
+        <div class="presentation-preview">
+          <div>Votre univers<br /><em>prend forme.</em></div>
+        </div>
+        <div class="presentation-size">
+          <span>L <b>1600</b></span
+          ><ms-icon name="close" /><span>H <b>1000</b></span>
+        </div>
+        <p class="inspector-help">
+          Seul le contenu de cette zone apparaîtra dans votre export PNG.
+        </p>
+        <fieldset [disabled]="!editable()">
+          <legend>COULEUR DE FOND</legend>
+          <label class="color-field"
+            ><input
+              type="color"
+              aria-label="Couleur de fond"
+              [value]="board()?.snapshot?.presentation?.background||'#F8F5EF'"
+              (change)="background($event)"
+            /><span>Personnaliser le fond</span></label
+          >
+        </fieldset>
+        <div class="inspector-tip">
+          <ms-icon name="spark" />
+          <h3>Suivez votre intuition.</h3>
+          <p>
+            Un détail, une texture, un mot.<br />C’est souvent là que tout
+            commence.
+          </p>
+        </div>
+      </div>
+      }
+      <div class="inspector-bottom">
+        @if(editable()){<button class="text-button" (click)="release()">
+          <ms-icon name="unlock" />Libérer l’édition</button
+        >}@else if(board()?.role!=='viewer'){<button
+          class="button primary small"
+          (click)="acquire()"
+        >
+          <ms-icon name="edit" />Prendre l’édition</button
+        >}@else{<span><ms-icon name="lock" />Lecture seule</span>}
+      </div>
+    </aside>
+  </div>
+  <footer class="editor-footer">
+    <span
+      ><span class="tiny-dot" [class.off]="!connected()"></span
+      >{{connected()?(api.isLocal?'Stockage local prêt':'Connecté au
+      studio'):'Connexion en cours…'}}<i></i>{{objects().length}} / 200 objets
+      @if(publicVisitors()){<i></i
+      ><span class="public-visitors"
+        >{{publicVisitors()}} visiteur(s) public(s)</span
+      >}</span
+    ><span class="footer-shortcuts"
+      >Espace + glisser pour naviguer<span>·</span>Molette pour zoomer</span
+    ><span
+      >{{editable()?(api.isLocal?'Édition locale':'Édition exclusive'):'Lecture
+      seule'}}<ms-icon [name]="editable()?'edit':'lock'"
+    /></span>
+  </footer>
+  <div class="mobile-editor-note">
+    La consultation est adaptée au mobile. Pour composer confortablement, ouvrez
+    ce board sur un ordinateur.
+  </div>
+</div>
+@if(shareOpen()){
+<div class="modal-backdrop" (click)="shareOpen.set(false)">
+  <section
+    class="modal share-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="share-title"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="icon-button modal-close"
+      aria-label="Fermer le partage"
+      (click)="shareOpen.set(false)"
+    >
+      <ms-icon name="close" /></button
+    ><span class="modal-icon"><ms-icon name="share" /></span>
+    <h2 id="share-title">Les idées voyagent.</h2>
+    <p>
+      @if(api.isLocal){Ce lien fonctionne uniquement dans ce navigateur, sur la
+      même adresse. Pour partager à distance, utilisez la version
+      serveur.}@else{Partagez votre univers avec un lien de consultation.<br />Vous
+      gardez le contrôle, à tout moment. }
+    </p>
+    <div class="share-permission">
+      <ms-icon name="lock" />
+      <div>
+        Lecture seule<small
+          >Les visiteurs peuvent consulter ce board, sans le modifier.</small
+        >
+      </div>
+    </div>
+    @if(shareUrl()){<label for="share-link">Votre lien de présentation</label>
+    <div class="share-link">
+      <input
+        id="share-link"
+        [value]="shareUrl()"
+        readonly
+        (focus)="$any($event.target).select()"
+      /><button class="button primary" (click)="copyLink()">
+        <ms-icon name="copy" />{{copied()?'Copié !':'Copier'}}
+      </button>
+    </div>
+    <a
+      class="text-button"
+      [href]="shareUrl()"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Ouvrir la présentation ↗</a
+    >}@else{<button
+      class="button primary"
+      (click)="createShare()"
+      [disabled]="shareBusy()"
+    >
+      <ms-icon
+        name="link"
+      />{{shareBusy()?'Création…':board()?.shareEnabled?'Régénérer un
+      lien':api.isLocal?'Créer un lien local':'Créer un lien public'}}</button
+    >}@if(board()?.shareEnabled){
+    <div class="share-revoke">
+      <p>Un lien public est actif. Régénérer un lien invalide le précédent.</p>
+      @if(shareUrl()){<button
+        class="text-button"
+        (click)="createShare()"
+        [disabled]="shareBusy()"
+      >
+        Régénérer</button
+      >}<button class="text-button danger" (click)="revokeShare()">
+        Révoquer l’accès public
+      </button>
+    </div>
+    }
+  </section>
+</div>
+} @if(shortcuts()){
+<div class="modal-backdrop" (click)="shortcuts.set(false)">
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="keys-title"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="icon-button modal-close"
+      aria-label="Fermer les raccourcis"
+      (click)="shortcuts.set(false)"
+    >
+      <ms-icon name="close" />
+    </button>
+    <h2 id="keys-title">Un geste, une idée.</h2>
+    <p>Les raccourcis de votre studio.</p>
+    <dl class="shortcuts">
+      <dt>Annuler / Rétablir</dt>
+      <dd>Ctrl / ⌘ + Z / ⇧ Z</dd>
+      <dt>Dupliquer</dt>
+      <dd>Ctrl / ⌘ + D</dd>
+      <dt>Copier / Coller les objets</dt>
+      <dd>Ctrl / ⌘ + C / V</dd>
+      <dt>Supprimer</dt>
+      <dd>Suppr / Retour arrière</dd>
+      <dt>Déplacer la vue</dt>
+      <dd>Espace + glisser</dd>
+      <dt>Sélection multiple</dt>
+      <dd>Maj + clic</dd>
+      <dt>Déplacer sans magnétisme</dt>
+      <dd>Alt + glisser</dd>
+    </dl>
+  </section>
+</div>
+}

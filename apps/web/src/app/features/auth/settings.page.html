@@ -1,0 +1,64 @@
+<main class="gallery settings-page">
+  <span class="eyebrow">VOTRE ESPACE PERSONNEL</span>
+  <h1>Les détails du studio.</h1>
+  @if (api.isLocal) {
+  <section class="settings-card">
+    <h2>Vos données sur cet appareil</h2>
+    <p>
+      Projets, compositions et images sont enregistrés dans le stockage de ce
+      navigateur. Aucun compte ni serveur n’est utilisé. Effacer les données du
+      navigateur efface aussi ces créations.
+    </p>
+    @if (stats(); as s) {
+    <p>
+      {{ s.projects }} projets · {{ s.boards }} boards · {{ s.assets }}
+      images<br />{{ (s.bytes / 1024 / 1024).toFixed(2) }} Mio utilisés sur un
+      budget de {{ (s.limit / 1024 / 1024).toFixed(1) }} Mio.
+    </p>
+    }
+    <p>
+      Les images sont optimisées pour ce budget. Les invitations et le partage
+      entre appareils sont disponibles dans la version serveur.
+    </p>
+    <button class="button danger" (click)="reset()" [disabled]="busy()">
+      Réinitialiser la démo locale
+    </button>
+    @if (error()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+    }
+  </section>
+  } @else {
+  <p>Votre compte : <strong>{{ api.user()?.email }}</strong></p>
+  <section class="settings-card">
+    <h2>Changer de mot de passe</h2>
+    <p>Toutes vos sessions seront déconnectées après la modification.</p>
+    <form (ngSubmit)="save()">
+      <label for="current">Mot de passe actuel</label
+      ><input
+        id="current"
+        name="current"
+        type="password"
+        autocomplete="current-password"
+        [(ngModel)]="current"
+        required
+      /><label for="next">Nouveau mot de passe</label
+      ><input
+        id="next"
+        name="next"
+        type="password"
+        autocomplete="new-password"
+        [(ngModel)]="next"
+        required
+        minlength="12"
+        maxlength="256"
+      /><small>12 caractères minimum, avec lettres et chiffres.</small>
+      @if (error()) {
+      <p role="alert" class="alert error">{{ error() }}</p>
+      }
+      <button class="button primary" [disabled]="busy()">
+        {{ busy() ? "Modification…" : "Mettre à jour mon mot de passe" }}
+      </button>
+    </form>
+  </section>
+  }
+</main>

@@ -1,0 +1,253 @@
+<main class="gallery">
+  <div class="page-kicker">VOTRE ATELIER D’INSPIRATION <span>✳</span></div>
+  <div class="page-heading">
+    <div>
+      @if (projectId) {
+      <a routerLink="/app/projects" class="back-link">← Tous les projets</a>
+      }
+      <h1>
+        {{ shared ? "L’inspiration se partage." : projectId ? projectName() :
+        "Place à vos idées." }}
+      </h1>
+      <p>
+        {{ shared ? "Les univers auxquels vous avez été invité." : projectId ?
+        "Plusieurs pistes. Un univers à construire." : "Un moodboard, une
+        intention, un nouvel univers. À vous de composer." }}
+      </p>
+    </div>
+    @if (!shared) {
+    <button class="button primary" (click)="openCreate()">
+      <ms-icon name="plus" />{{ projectId ? "Nouveau board" : "Nouveau projet"
+      }}
+    </button>
+    }
+  </div>
+  @if (!projectId && !shared) {
+  <section class="inspiration-banner">
+    <div>
+      <span class="eyebrow">DE L’INTUITION À LA COMPOSITION</span>
+      <h2>Tout commence<br />par une <em>inspiration.</em></h2>
+      <p>Images, mots, couleurs. Faites des liens.</p>
+      <button class="text-button" (click)="openCreate()">
+        Créer mon prochain univers <ms-icon name="arrow" />
+      </button>
+    </div>
+    <div class="banner-art" aria-hidden="true">
+      <div class="banner-swatch swatch-a"></div>
+      <div class="banner-swatch swatch-b"></div>
+      <div class="banner-paper">
+        <small>COLLECTION D’IDÉES / 2026</small
+        ><strong>Less noise.<br />More feeling.</strong
+        ><span>○ &nbsp; STUDIO MOODSPACE</span>
+      </div>
+      <div class="banner-arch"></div>
+      <div class="banner-circle"></div>
+      <span class="banner-annotation">trouver le fil, créer le lien ↗</span>
+    </div>
+  </section>
+  }
+  <div class="gallery-toolbar">
+    <div class="section-tabs">
+      <span class="selected"
+        >{{ projectId ? "Tous les boards" : shared ? "Boards partagés" : "Tous
+        les projets" }} <b>{{ items().length }}</b></span
+      >
+    </div>
+    <div class="gallery-controls">
+      <label class="search"
+        ><ms-icon name="search" /><input
+          aria-label="Rechercher"
+          [(ngModel)]="search"
+          placeholder="Rechercher une inspiration…" /></label
+      ><select aria-label="Trier" [(ngModel)]="sort">
+        <option value="recent">Plus récents</option>
+        <option value="name">Nom A → Z</option>
+      </select>
+    </div>
+  </div>
+  @if (error()) {
+  <p role="alert" class="alert error">{{ error() }}</p>
+  } @if (loading()) {
+  <div class="skeleton-grid">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+  } @else {
+  <div class="project-grid">
+    @for (item of filtered(); track item.id; let index = $index) {
+    <article class="project-card">
+      <a
+        [routerLink]="
+                  projectId || shared
+                    ? ['/app/boards', item.id]
+                    : ['/app/projects', item.id]
+                "
+        class="card-preview"
+        [class]="'card-preview preview-' + (index % 4)"
+      >
+        @if (asBoard(item); as board) {
+        <div
+          class="mini-board"
+          [style.background]="board.snapshot.presentation.background"
+        >
+          @for (o of board.snapshot.objects; track o.id) {
+          <div
+            class="mini-object"
+            [style.left.%]="o.x / 16"
+            [style.top.%]="o.y / 10"
+            [style.width.%]="o.width / 16"
+            [style.height.%]="o.height / 10"
+            [style.background]="
+                          o.type !== 'text' && o.type !== 'image' ? o.color : ''
+                        "
+            [style.border-radius]="
+                          o.type === 'ellipse' ? '50%' : ''
+                        "
+            [style.transform]="'rotate(' + o.rotation + 'deg)'"
+          >
+            @if (o.type === "image") {
+            <img [src]="api.assetUrl(o.assetId!)" alt="" />
+            } @if (o.type === "text") {
+            <span [style.color]="o.color">{{ o.text }}</span>
+            }
+          </div>
+          } @if (!board.snapshot.objects.length) {
+          <div class="mini-empty">
+            <ms-icon name="spark" /><span>Une page à inventer</span>
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="project-art">
+          <div class="project-art-block"></div>
+          <div class="project-art-orb"></div>
+          <span>{{ initials(item.name) }}</span><small>MOOD & DIRECTION</small>
+        </div>
+        }
+        <span class="open-card">Explorer <ms-icon name="arrow" /></span
+      ></a>
+      <div class="card-info">
+        <a
+          [routerLink]="
+                    projectId || shared
+                      ? ['/app/boards', item.id]
+                      : ['/app/projects', item.id]
+                  "
+          ><h3>{{ item.name || item.title }}</h3>
+          <p>
+            {{ projectId || shared ? "Board · " + (item.role === "viewer" ?
+            "Lecture seule" : "Espace de composition") : item.boardCount + "
+            board" + (item.boardCount !== 1 ? "s" : "") }}<span>·</span>{{
+            date(item.updatedAt) }}
+          </p></a
+        >
+        @if (!shared) {
+        <div class="card-menu-wrap">
+          <button
+            class="icon-button"
+            [attr.aria-label]="
+                        'Actions pour ' + (item.name || item.title)
+                      "
+            (click)="menu.set(menu() === item.id ? '' : item.id)"
+          >
+            <ms-icon name="more" />
+          </button>
+          @if (menu() === item.id) {
+          <div class="dropdown">
+            <button (click)="openRename(item)">
+              <ms-icon name="edit" />Renommer
+            </button>
+            @if (projectId) {
+            <button (click)="duplicate(item)">
+              <ms-icon name="copy" />Dupliquer
+            </button>
+            }
+            <button class="danger" (click)="remove(item)">
+              <ms-icon name="trash" />Supprimer
+            </button>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </article>
+    } @if (!shared && !search) {
+    <button class="new-card" (click)="openCreate()">
+      <span><ms-icon name="plus" /></span
+      ><strong
+        >{{ projectId ? "Un nouveau board" : "Un nouvel univers" }}</strong
+      ><small>Laissez une idée prendre forme.</small>
+    </button>
+    }
+  </div>
+  @if (!filtered().length && (search || shared)) {
+  <div class="empty-state">
+    <ms-icon name="folder" />
+    <h3>
+      {{ search ? "Aucun résultat pour cette recherche." : "L’inspiration est
+      encore à venir." }}
+    </h3>
+    <p>
+      {{ shared ? "Vos invitations apparaîtront ici." : "Essayez un autre nom."
+      }}
+    </p>
+  </div>
+  } }
+  <footer class="gallery-footer">
+    <span><span class="tiny-dot"></span>Vos idées sont à leur place.</span
+    ><span>FAIT POUR EXPLORER, PAS POUR SE LIMITER.</span>
+  </footer>
+</main>
+@if (dialog()) {
+<div class="modal-backdrop" (click)="dialog.set(null)">
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dialog-title"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="icon-button modal-close"
+      aria-label="Fermer"
+      (click)="dialog.set(null)"
+    >
+      <ms-icon name="close" /></button
+    ><span class="modal-icon"><ms-icon name="folder" /></span>
+    <h2 id="dialog-title">
+      {{ dialog()?.rename ? "Un nouveau nom." : projectId ? "Une nouvelle
+      piste." : "Un nouvel univers." }}
+    </h2>
+    <p>
+      {{ dialog()?.rename ? "Gardez un nom qui vous inspire." : "Donnez un nom à
+      votre prochaine inspiration." }}
+    </p>
+    <form (ngSubmit)="saveDialog()">
+      <label for="item-name"
+        >{{ projectId ? "Titre du board" : "Nom du projet" }}</label
+      ><input
+        id="item-name"
+        name="name"
+        [(ngModel)]="name"
+        required
+        minlength="2"
+        [maxlength]="projectId ? 100 : 80"
+        placeholder="Ex. Maison Sauvage"
+        autofocus
+      />
+      @if (dialogError()) {
+      <p class="alert error" role="alert">{{ dialogError() }}</p>
+      }
+      <div class="modal-actions">
+        <button type="button" class="button" (click)="dialog.set(null)">
+          Annuler</button
+        ><button class="button primary" [disabled]="busy()">
+          {{ busy() ? "Un instant…" : dialog()?.rename ? "Renommer" : "Créer et
+          explorer" }}<ms-icon name="arrow" />
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+}

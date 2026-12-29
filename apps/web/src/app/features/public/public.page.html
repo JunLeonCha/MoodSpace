@@ -1,0 +1,58 @@
+<div class="public-page">
+  <header class="simple-header">
+    <a class="brand" routerLink="/login"
+      ><span class="brand-mark">m</span>MoodSpace</a
+    ><span class="public-badge"
+      ><ms-icon name="lock" />Présentation · Lecture seule</span
+    ><a class="button small" routerLink="/register"
+      >Créer mon univers<ms-icon name="arrow"
+    /></a>
+  </header>
+  <div class="public-heading">
+    <span class="eyebrow">UN UNIVERS À DÉCOUVRIR</span>
+    <h1>{{ error() ? "Ce board n’est plus disponible." : title() }}</h1>
+    <p>
+      {{ error() ? "Le lien a été révoqué ou ne correspond à aucun board." :
+      "Une collection d’idées, de matières et d’intentions." }}
+    </p>
+  </div>
+  <section class="public-canvas" #surface [hidden]="!!error()">
+    <canvas
+      #canvas
+      aria-label="Présentation du moodboard en lecture seule"
+    ></canvas>
+    <div class="zoom-controls">
+      <button
+        class="icon-button"
+        aria-label="Réduire le zoom"
+        (click)="zoomBy(-0.1)"
+      >
+        <ms-icon name="minus" /></button
+      ><span>{{ (zoom() * 100).toFixed(0) }}%</span
+      ><button
+        class="icon-button"
+        aria-label="Augmenter le zoom"
+        (click)="zoomBy(0.1)"
+      >
+        <ms-icon name="plus" /></button
+      ><button
+        class="icon-button"
+        aria-label="Ajuster la présentation"
+        (click)="fit()"
+      >
+        <ms-icon name="fit" />
+      </button>
+    </div>
+  </section>
+  @if (error()) {
+  <div class="public-unavailable">
+    <ms-icon name="lock" /><a class="button" routerLink="/login"
+      >Revenir au studio</a
+    >
+  </div>
+  }
+  <footer class="public-footer">
+    <span class="brand">MoodSpace</span
+    ><span>CHAQUE UNIVERS COMMENCE PAR UNE IDÉE.</span>
+  </footer>
+</div>

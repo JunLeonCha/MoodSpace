@@ -1,0 +1,9 @@
+@if (api.isLocal) {
+<aside class="local-demo-banner" aria-label="Mode de démonstration">
+  <span
+    ><strong>Démo locale</strong> · Vos créations restent dans ce
+    navigateur.</span
+  ><a routerLink="/app/settings">Données et réinitialisation ↗</a>
+</aside>
+}
+<router-outlet />

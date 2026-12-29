@@ -1,0 +1,115 @@
+.public-page {
+  min-height: var(--page-min-height, 100vh);
+  background: #f4f6ed;
+  display: flex;
+  flex-direction: column;
+}
+.public-heading {
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+.public-heading > .eyebrow {
+  color: #53634b;
+  font-size: 8px;
+}
+.public-heading h1 {
+  font-size: 42px;
+  margin-top: 20px;
+}
+.public-heading p {
+  font-size: 11px;
+}
+.public-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  color: #53634b;
+}
+.public-badge ms-icon {
+  width: 13px;
+  height: 13px;
+}
+.public-canvas {
+  width: calc(100% - 120px);
+  max-width: 1300px;
+  margin: 0 auto 40px;
+  height: 62vh;
+  min-height: 350px;
+  background: #eaeae4;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #e0e5d6;
+}
+.public-canvas > .zoom-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.public-canvas[hidden] {
+  display: none;
+}
+.public-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 50px;
+}
+.public-footer > .brand {
+  font-size: 16px;
+  color: #53634b;
+  font-weight: 400;
+}
+.public-footer > span:last-child {
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: #53634b;
+}
+.public-unavailable {
+  padding: 30px 0 80px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  flex-direction: column;
+}
+.public-unavailable > ms-icon {
+  width: 55px;
+  height: 55px;
+  color: #53634b;
+}
+@media (max-width: 760px) {
+  .simple-header .public-badge {
+    display: none;
+  }
+  .public-heading {
+    padding: 32px 22px 15px;
+  }
+  .public-heading h1 {
+    font-size: 32px;
+  }
+  .public-heading p {
+    font-size: 10px;
+  }
+  .public-canvas {
+    width: calc(100% - 28px);
+    height: 55vh;
+    min-height: 290px;
+    margin-bottom: 20px;
+  }
+  .public-footer {
+    padding: 20px 22px;
+  }
+  .public-footer > span:last-child {
+    font-size: 5px;
+    letter-spacing: 0.7px;
+  }
+}
+@media (max-width: 390px) {
+  .public-footer > span:last-child {
+    display: none;
+  }
+}
